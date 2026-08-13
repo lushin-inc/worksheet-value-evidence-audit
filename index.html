@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Value Evidence Audit</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --stable:#21245C;
+  --fresh:#00ADED;
+  --energetic:#0045C2;
+  --passionate:#E34554;
+  --fireball:#F05A28;
+  --limitless:#FAB040;
+  --gray:#EDEDED;
+  --body:#333333;
+  --subtle:#666666;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',Arial,sans-serif;background:#F7F7F9;color:var(--body);min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:24px 20px 60px}
+.logo{height:34px;display:block;margin:8px 0 20px}
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 14px rgba(33,36,92,.07);padding:36px;margin-bottom:20px}
+.hero{background:var(--stable);border-radius:16px;color:#fff;text-align:center;padding:44px 30px;margin-bottom:20px}
+.hero .eyebrow{font-size:13px;font-weight:400;opacity:.85;margin-bottom:8px;text-transform:uppercase;letter-spacing:.8px}
+.hero h1{font-size:28px;font-weight:500;letter-spacing:.3px}
+.hero .sub{font-size:14px;font-weight:200;opacity:.85;margin-top:8px}
+h2.section-label{color:var(--fresh);font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+.card p{font-size:15px;line-height:1.65;margin-bottom:12px}
+.field{margin:18px 0 4px}
+.field label{display:block;font-size:13px;color:var(--subtle);margin-bottom:6px}
+input[type=text], textarea{width:100%;font-family:'Poppins',Arial,sans-serif;font-size:15px;color:var(--body);border:1.5px solid #D8D8DE;border-radius:10px;padding:12px 14px;background:#fff}
+input[type=text]:focus, textarea:focus{outline:none;border-color:var(--fresh)}
+textarea{resize:vertical;min-height:110px;line-height:1.55}
+.btn{display:inline-block;border:none;cursor:pointer;font-family:'Poppins',Arial,sans-serif;font-weight:600;font-size:16px;color:#fff;background:var(--fresh);border-radius:999px;padding:16px 46px;transition:transform .1s, box-shadow .15s;box-shadow:0 4px 16px rgba(0,173,237,.35)}
+.btn:hover{transform:translateY(-1px)}
+.btn.stable{background:var(--stable);box-shadow:0 4px 16px rgba(33,36,92,.3)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.progress{height:5px;background:var(--gray);border-radius:999px;overflow:hidden;margin-bottom:26px}
+.progress span{display:block;height:100%;background:var(--fresh);border-radius:999px;transition:width .3s}
+.q-eyebrow{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--fresh);margin-bottom:4px}
+.q-count{font-size:12px;color:var(--subtle);margin-bottom:18px}
+.q-title{font-size:21px;font-weight:600;color:var(--stable);margin-bottom:12px}
+.q-text{font-size:15px;line-height:1.65;margin-bottom:8px}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px}
+.back{background:none;border:none;cursor:pointer;font-family:'Poppins',Arial,sans-serif;font-size:14px;color:var(--subtle);padding:10px 6px}
+.back:hover{color:var(--stable)}
+/* checklist */
+.check{display:flex;align-items:flex-start;gap:14px;border:2px solid #D8D8DE;border-radius:14px;padding:18px 20px;margin-bottom:12px;cursor:pointer;transition:all .12s;font-size:15px;line-height:1.5}
+.check:hover{border-color:var(--fresh)}
+.check.on{border-color:var(--fresh);background:#F4FBFE}
+.check .box{flex:none;width:24px;height:24px;border:2px solid #C4C4CC;border-radius:6px;margin-top:1px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600}
+.check.on .box{background:var(--fresh);border-color:var(--fresh)}
+/* rules of evidence */
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+.rulebox{border-radius:12px;padding:18px 20px}
+.rulebox.not{background:#FDF1F2;border-left:4px solid var(--passionate)}
+.rulebox.yes{background:#F4FBFE;border-left:4px solid var(--fresh)}
+.rulebox h4{font-size:14px;font-weight:600;margin-bottom:10px}
+.rulebox.not h4{color:var(--passionate)}
+.rulebox.yes h4{color:var(--fresh)}
+.rulebox p{font-size:13.5px;font-style:italic;color:var(--body);margin-bottom:8px;line-height:1.5}
+/* rating buttons */
+.ratings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 6px}
+.ratings button{font-family:'Poppins',Arial,sans-serif;font-size:14px;font-weight:600;background:#fff;border:2px solid #D8D8DE;border-radius:14px;padding:18px 8px;cursor:pointer;transition:all .12s;text-transform:uppercase;letter-spacing:.4px}
+.ratings button.proven{color:#0093c9}
+.ratings button.partial{color:#c77f10}
+.ratings button.not{color:var(--passionate)}
+.ratings button.sel.proven{background:var(--fresh);border-color:var(--fresh);color:#fff;box-shadow:0 4px 14px rgba(0,173,237,.4)}
+.ratings button.sel.partial{background:var(--limitless);border-color:var(--limitless);color:#fff;box-shadow:0 4px 14px rgba(250,176,64,.4)}
+.ratings button.sel.not{background:var(--passionate);border-color:var(--passionate);color:#fff;box-shadow:0 4px 14px rgba(227,69,84,.4)}
+.ev-label{font-size:14px;font-weight:600;color:var(--stable);margin:18px 0 8px}
+/* results */
+.verdict{text-align:center;margin:6px 0 26px}
+.verdict .num{font-size:52px;font-weight:600;color:var(--stable);line-height:1.1}
+.verdict .cap{font-size:14px;color:var(--subtle);margin-top:4px}
+.r-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #F0F0F3}
+.r-row:last-child{border-bottom:none}
+.r-row .nm{font-size:14.5px;color:var(--body)}
+.pill{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:#fff;border-radius:999px;padding:5px 14px}
+.gap-q{font-size:14px;font-weight:600;color:var(--stable);margin:20px 0 8px}
+.done-wrap{text-align:center;margin-top:8px}
+.hidden{display:none}
+@media(max-width:560px){
+  .card{padding:26px 20px}
+  .hero h1{font-size:23px}
+  .rules{grid-template-columns:1fr}
+  .ratings{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<img class="logo" src="assets/lushin-logo.png" alt="Lushin">
+
+<!-- START -->
+<div id="view-start">
+  <div class="hero">
+    <div class="eyebrow">Value Selling &nbsp;|&nbsp; Session 2: Creating Value Through Evidence</div>
+    <h1>The Value Evidence Audit</h1>
+    <div class="sub">Is your confidence supported by objective buyer evidence?</div>
+  </div>
+  <div class="card">
+    <div class="field">
+      <label for="uname">Your name</label>
+      <input type="text" id="uname" autocomplete="name" oninput="checkStart()">
+    </div>
+    <div class="field">
+      <label for="uopp">Opportunity (company / deal)</label>
+      <input type="text" id="uopp" oninput="checkStart()">
+    </div>
+  </div>
+  <div style="text-align:center">
+    <button class="btn" id="start-btn" onclick="go(0)" disabled>Start</button>
+  </div>
+</div>
+
+<!-- STEPS -->
+<div id="view-step" class="hidden">
+  <div class="card">
+    <div class="progress"><span id="pbar"></span></div>
+    <div class="q-eyebrow" id="s-eyebrow"></div>
+    <div class="q-count" id="s-count"></div>
+    <div class="q-title" id="s-title"></div>
+    <div id="s-body"></div>
+    <div class="q-nav">
+      <button class="back" id="s-back" onclick="nav(-1)">&larr; Back</button>
+      <button class="btn stable" id="s-next" onclick="nav(1)">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="view-results" class="hidden">
+  <div class="card">
+    <h2 class="section-label">What the Audit Revealed</h2>
+    <div class="verdict">
+      <div class="num" id="r-num"></div>
+      <div class="cap">of 5 categories proven with objective buyer evidence</div>
+    </div>
+    <div id="r-rows"></div>
+    <p style="margin-top:20px;font-size:14px" id="r-read"></p>
+  </div>
+  <div class="card" id="r-next-card">
+    <h2 class="section-label">Earn the Evidence You're Missing</h2>
+    <div id="r-recs"></div>
+  </div>
+  <div class="card">
+    <h2 class="section-label">Your Debrief</h2>
+    <div id="r-debrief"></div>
+  </div>
+  <div class="done-wrap">
+    <button class="btn" id="done-btn" onclick="finishUp()">Done &mdash; Download My Results (PDF)</button>
+    <div id="send-status" style="font-size:13px;color:var(--subtle);margin-top:12px"></div>
+  </div>
+</div>
+
+</div>
+<script>
+const COACH_EMAIL='dan@lushin.com';
+const CRITERIA=[
+ "It is currently active.",
+ "You believe it is likely to advance.",
+ "The buyer has requested or discussed a solution, proposal, pricing, or next step.",
+ "There is enough potential value that you would be disappointed to lose it."
+];
+const CATS=[
+ {t:"The Problem",
+  qs:["What specific current-state problem has the buyer described?","What is happening? Where is it happening? Who or what is affected?","What exact buyer evidence proves that the problem exists?"],
+  rec:"You have not yet earned the right to present. In your next conversation, ask the buyer to describe what is happening, where, and who is affected — and write down their exact words."},
+ {t:"Business Impact",
+  qs:["What operational, financial, strategic, or customer consequence has the buyer identified?","What has been quantified?","What evidence demonstrates the size, frequency, or severity of the impact?"],
+  rec:"Ask the buyer to quantify it: how often, how much, what it costs. If they cannot or will not put a number on it, the impact is not yet proven."},
+ {t:"Personal Impact",
+  qs:["What has the buyer specifically said about how the problem affects them or another stakeholder?","What evidence demonstrates stress, workload, credibility risk, performance pressure, or another personal consequence?"],
+  rec:"Find out who owns this problem personally. Ask what it means for them if this continues — stress, credibility, performance pressure. No personal stake, no urgency."},
+ {t:"Cost of Inaction",
+  qs:["What has the buyer said will continue, worsen, or become impossible if nothing changes?","Complete this sentence using the buyer's words: “If they do nothing, then…”"],
+  rec:"Ask the buyer directly: if you do nothing, what happens? Their answer, in their words, is your evidence. Your projection is not."},
+ {t:"Commitment to Change",
+  qs:["What has the buyer actually done or committed to doing?","Evidence may include: providing access to stakeholders, sharing internal data, assigning ownership, committing time or resources, scheduling a meaningful next step, establishing a decision path, resolving an internal obstacle, or prioritizing the initiative against competing demands."],
+  rec:"Test for action, not sentiment. Ask for something concrete — access, data, an owner, a scheduled next step with a date. What they do is the evidence."}
+];
+const RATINGS=[
+ {k:"PROVEN",cls:"proven",hex:"#00ADED"},
+ {k:"PARTIALLY PROVEN",cls:"partial",hex:"#FAB040"},
+ {k:"NOT PROVEN",cls:"not",hex:"#E34554"}
+];
+const DEBRIEF=[
+ "What conclusion had I already made about this opportunity?",
+ "What objective evidence supports that conclusion?",
+ "Where have I promoted an assumption into a fact?",
+ "What is the highest conclusion I have actually earned?"
+];
+// steps: 0=step1 checks, 1=step2 rules, 2..6=cats, 7=debrief
+const NSTEPS=8;
+let state={checks:[false,false,false,false],ratings:[null,null,null,null,null],evidence:["","","","",""],debrief:["","","",""]};
+let cur=0;
+
+function store(){try{localStorage.setItem('vea',JSON.stringify({s:state,n:val('uname'),o:val('uopp')}));}catch(e){}}
+function restore(){try{const d=JSON.parse(localStorage.getItem('vea'));if(d&&d.s){state=d.s;if(d.n)document.getElementById('uname').value=d.n;if(d.o)document.getElementById('uopp').value=d.o;}}catch(e){}}
+function val(id){return document.getElementById(id).value.trim();}
+function checkStart(){document.getElementById('start-btn').disabled=!(val('uname')&&val('uopp'));}
+function show(id){['view-start','view-step','view-results'].forEach(v=>document.getElementById(v).classList.toggle('hidden',v!==id));window.scrollTo(0,0);}
+function go(i){cur=i;renderStep();show('view-step');location.hash='step'+(i+1);}
+function nav(d){
+  saveStepInputs();
+  const n=cur+d;
+  if(n<0){return;}
+  if(n>=NSTEPS){showResults();return;}
+  go(n);
+}
+function saveStepInputs(){
+  if(cur>=2&&cur<=6){const i=cur-2;const ta=document.getElementById('ev-ta');if(ta)state.evidence[i]=ta.value;}
+  if(cur===7){DEBRIEF.forEach((q,i)=>{const ta=document.getElementById('db-'+i);if(ta)state.debrief[i]=ta.value;});}
+  store();
+}
+function renderStep(){
+  document.getElementById('pbar').style.width=(cur/NSTEPS*100)+'%';
+  const eb=document.getElementById('s-eyebrow'),cnt=document.getElementById('s-count'),
+        tt=document.getElementById('s-title'),bd=document.getElementById('s-body'),
+        nx=document.getElementById('s-next'),bk=document.getElementById('s-back');
+  bk.style.visibility=cur===0?'hidden':'visible';
+  nx.textContent=cur===NSTEPS-1?'Submit':'Next';
+  if(cur===0){
+    eb.textContent='Step 1';cnt.textContent='';
+    tt.textContent='Choose Your Opportunity';
+    let h='<p class="q-text">Do not choose your weakest opportunity. Choose one you currently feel reasonably good about &mdash; it should meet all four criteria:</p>';
+    CRITERIA.forEach((c,i)=>{
+      h+='<div class="check'+(state.checks[i]?' on':'')+'" onclick="toggleCheck('+i+')"><div class="box">'+(state.checks[i]?'&#10003;':'')+'</div><div>'+c+'</div></div>';
+    });
+    bd.innerHTML=h;
+    nx.disabled=!state.checks.every(Boolean);
+  }else if(cur===1){
+    eb.textContent='Step 2';cnt.textContent='';
+    tt.textContent='Know the Rules of Evidence';
+    bd.innerHTML=
+      '<p class="q-text">For this exercise, evidence must be something the buyer has specifically stated, quantified, acknowledged, provided, or committed to doing.</p>'+
+      '<div class="rules">'+
+      '<div class="rulebox not"><h4>NOT evidence:</h4><p>"They seemed concerned."</p><p>"I think leadership is involved."</p><p>"They really liked us."</p><p>"It feels like a priority."</p><p>"They will probably get budget."</p><p>"My contact says they can make it happen."</p></div>'+
+      '<div class="rulebox yes"><h4>Evidence sounds like:</h4><p>"Our planners spend 14 hours each week correcting scheduling errors."</p><p>"I am tired of explaining this miss during every operating review."</p><p>"They scheduled the executive review, assigned an owner, and committed to providing the data by Friday."</p></div>'+
+      '</div>'+
+      '<p class="q-text">If your explanation begins with "I think&hellip;", "I feel like&hellip;", "They seemed&hellip;", "I got the impression&hellip;", or "They probably&hellip;" &mdash; you are describing an interpretation, not objective evidence.</p>'+
+      '<p class="q-text" style="font-weight:600;color:var(--stable)">The purpose of this audit is not to prove the opportunity is bad. It is to determine whether your confidence is supported by objective buyer evidence.</p>';
+    nx.disabled=false;
+  }else if(cur<=6){
+    const i=cur-2,c=CATS[i];
+    eb.textContent='Rate each category, then document the exact evidence';
+    cnt.textContent='Category '+(i+1)+' of 5';
+    tt.textContent=(i+1)+'. '+c.t;
+    let h='';
+    c.qs.forEach(q=>{h+='<p class="q-text">'+q+'</p>';});
+    h+='<div class="ratings">';
+    RATINGS.forEach((r,ri)=>{
+      h+='<button class="'+r.cls+(state.ratings[i]===ri?' sel':'')+'" onclick="setRating('+i+','+ri+')">'+r.k+'</button>';
+    });
+    h+='</div>';
+    h+='<div class="ev-label">Exact buyer evidence &mdash; what the buyer said, quantified, acknowledged, provided, or committed to:</div>';
+    h+='<textarea id="ev-ta" oninput="state.evidence['+i+']=this.value;store()">'+esc(state.evidence[i])+'</textarea>';
+    bd.innerHTML=h;
+    nx.disabled=state.ratings[i]===null;
+  }else{
+    eb.textContent='Debrief';cnt.textContent='';
+    tt.textContent='What Did the Audit Reveal?';
+    let h='';
+    DEBRIEF.forEach((q,i)=>{
+      h+='<div class="gap-q">'+(i+1)+'. '+q+'</div><textarea id="db-'+i+'" oninput="state.debrief['+i+']=this.value;store()">'+esc(state.debrief[i])+'</textarea>';
+    });
+    bd.innerHTML=h;
+    nx.disabled=false;
+  }
+}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function toggleCheck(i){state.checks[i]=!state.checks[i];store();renderStep();}
+function setRating(i,ri){state.ratings[i]=ri;store();renderStep();}
+
+function showResults(){
+  const proven=state.ratings.filter(r=>r===0).length;
+  document.getElementById('r-num').textContent=proven;
+  document.getElementById('r-rows').innerHTML=CATS.map((c,i)=>{
+    const r=RATINGS[state.ratings[i]];
+    return '<div class="r-row"><span class="nm">'+(i+1)+'. '+c.t+'</span><span class="pill" style="background:'+r.hex+'">'+r.k+'</span></div>';
+  }).join('');
+  const read=document.getElementById('r-read');
+  if(proven===5){
+    read.textContent='Your confidence in this opportunity is supported by objective buyer evidence in all five categories.';
+    document.getElementById('r-next-card').classList.add('hidden');
+  }else{
+    read.textContent='Where a category is not fully proven, your confidence is resting on interpretation. The next conversation is where you earn the evidence.';
+    document.getElementById('r-next-card').classList.remove('hidden');
+    document.getElementById('r-recs').innerHTML=CATS.map((c,i)=>{
+      if(state.ratings[i]===0)return '';
+      const r=RATINGS[state.ratings[i]];
+      return '<div style="margin-bottom:16px"><div style="font-size:14px;font-weight:600;color:var(--stable)">'+c.t+' <span style="color:'+r.hex+';font-size:12px">('+r.k.toLowerCase()+')</span></div><p style="font-size:14px;margin-top:4px">'+c.rec+'</p></div>';
+    }).join('');
+  }
+  document.getElementById('r-debrief').innerHTML=DEBRIEF.map((q,i)=>
+    '<div class="gap-q">'+(i+1)+'. '+q+'</div><p style="font-size:14px">'+(esc(state.debrief[i])||'&mdash;')+'</p>'
+  ).join('');
+  show('view-results');
+  location.hash='results';
+}
+
+/* ---------- Email ---------- */
+function sendResults(){
+  const st=document.getElementById('send-status');
+  st.textContent='Sending results...';
+  const nm=val('uname')||'Unnamed',op=val('uopp')||'-';
+  const proven=state.ratings.filter(r=>r===0).length;
+  const payload={
+    _subject:'Value Evidence Audit: '+nm+' - '+op+' - '+proven+'/5 proven',
+    _template:'box',
+    Name:nm,
+    Opportunity:op,
+    'Categories Proven':proven+' of 5'
+  };
+  CATS.forEach((c,i)=>{
+    payload[(i+1)+'. '+c.t+' - Rating']=RATINGS[state.ratings[i]].k;
+    payload[(i+1)+'. '+c.t+' - Evidence']=state.evidence[i]||'-';
+  });
+  DEBRIEF.forEach((q,i)=>{payload['Debrief: '+q]=state.debrief[i]||'-';});
+  return fetch('https://formsubmit.co/ajax/'+COACH_EMAIL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify(payload)
+  }).then(r=>{if(!r.ok)throw new Error('send failed');return r.json();})
+  .then(()=>{st.textContent='Results sent.';})
+  .catch(()=>{st.innerHTML='Could not send automatically. <a href="'+mailtoLink()+'" style="color:var(--fresh)">Click here to email your results</a>.';});
+}
+function resultsText(){
+  const proven=state.ratings.filter(r=>r===0).length;
+  let s='The Value Evidence Audit\nName: '+(val('uname')||'-')+'\nOpportunity: '+(val('uopp')||'-')+'\nCategories proven: '+proven+'/5\n\n';
+  CATS.forEach((c,i)=>{s+=(i+1)+'. '+c.t+': '+RATINGS[state.ratings[i]].k+'\nEvidence: '+(state.evidence[i]||'-')+'\n\n';});
+  s+='DEBRIEF\n';
+  DEBRIEF.forEach((q,i)=>{s+=q+'\n'+(state.debrief[i]||'-')+'\n\n';});
+  return s;
+}
+function mailtoLink(){
+  const nm=val('uname')||'Unnamed';
+  return 'mailto:'+COACH_EMAIL+'?subject='+encodeURIComponent('Value Evidence Audit: '+nm)+'&body='+encodeURIComponent(resultsText());
+}
+function finishUp(){sendResults();downloadPDF();}
+
+/* ---------- PDF ---------- */
+function loadLogo(cb){
+  const img=new Image();
+  img.onload=function(){
+    try{
+      const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+      c.getContext('2d').drawImage(img,0,0);
+      cb(c.toDataURL('image/png'),img.width/img.height);
+    }catch(e){cb(null);}
+  };
+  img.onerror=function(){cb(null);};
+  img.src='assets/lushin-logo.png';
+}
+function downloadPDF(){
+  loadLogo(function(logo,ratio){
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({unit:'pt',format:'letter'});
+    const W=612,M=54,CW=W-M*2;
+    const STABLE=[33,36,92],FRESH=[0,173,237],BODY=[51,51,51];
+    let y=0;
+    doc.setFillColor(33,36,92);doc.rect(0,0,W,96,'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont('helvetica','normal');doc.setFontSize(9);
+    doc.text('VALUE SELLING  |  SESSION 2: CREATING VALUE THROUGH EVIDENCE',W/2,32,{align:'center'});
+    doc.setFont('helvetica','bold');doc.setFontSize(19);
+    doc.text('The Value Evidence Audit',W/2,58,{align:'center'});
+    doc.setFont('helvetica','normal');doc.setFontSize(10);
+    doc.text('Is your confidence supported by objective buyer evidence?',W/2,76,{align:'center'});
+    y=124;
+    doc.setTextColor(102,102,102);doc.setFontSize(10);
+    const d=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+    doc.text(val('uname')+'  •  '+val('uopp')+'  •  '+d,M,y);
+    y+=28;
+    function ensure(h){if(y+h>742){doc.addPage();y=60;}}
+    function sect(txt){ensure(40);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(FRESH[0],FRESH[1],FRESH[2]);doc.text(txt.toUpperCase(),M,y);y+=18;}
+    function para(txt,size,color,style,indent){
+      doc.setFont('helvetica',style||'normal');doc.setFontSize(size||10.5);
+      const c=color||BODY;doc.setTextColor(c[0],c[1],c[2]);
+      const lines=doc.splitTextToSize(txt,CW-(indent||0));
+      ensure(lines.length*(size||10.5)*1.35+6);
+      doc.text(lines,M+(indent||0),y);
+      y+=lines.length*(size||10.5)*1.35+6;
+    }
+    const proven=state.ratings.filter(r=>r===0).length;
+    doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(STABLE[0],STABLE[1],STABLE[2]);
+    doc.text(proven+' of 5 categories proven',M,y);y+=30;
+    CATS.forEach(function(c,i){
+      const r=RATINGS[state.ratings[i]];
+      const rc=[parseInt(r.hex.substr(1,2),16),parseInt(r.hex.substr(3,2),16),parseInt(r.hex.substr(5,2),16)];
+      ensure(60);
+      doc.setFillColor(rc[0],rc[1],rc[2]);doc.rect(M,y-8,4,16,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(STABLE[0],STABLE[1],STABLE[2]);
+      doc.text((i+1)+'. '+c.t,M+12,y+4);
+      doc.setTextColor(rc[0],rc[1],rc[2]);doc.setFontSize(10);
+      doc.text(r.k,W-M,y+4,{align:'right'});
+      y+=22;
+      para('Evidence: '+(state.evidence[i]||'—'),10,BODY,'normal',12);
+      if(state.ratings[i]!==0){para('Next: '+c.rec,10,[102,102,102],'italic',12);}
+      y+=8;
+    });
+    y+=6;
+    sect('Debrief: What Did the Audit Reveal?');
+    DEBRIEF.forEach(function(q,i){
+      para((i+1)+'. '+q,10.5,STABLE,'bold');
+      para(state.debrief[i]||'—',10.5,BODY,'normal',10);
+    });
+    if(logo){ensure(50);const lw=90,lh=lw/ratio;doc.addImage(logo,'PNG',M,y+8,lw,lh);}
+    doc.save('Value Evidence Audit - '+(val('uname')||'results')+'.pdf');
+  });
+}
+restore();checkStart();
+</script>
+</body>
+</html>
